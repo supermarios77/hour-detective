@@ -48,3 +48,7 @@ bounds and sum-to-one constraint to find non-negative ensemble weights on OOF lo
 predictions, falling back to equal weights if optimization does not converge.
 
 Hope that makes sense.
+
+# Stratified 5-Fold Training Loop & Model Saving (train.py)
+
+Implemented the 5-fold stratified training loop (seed=42, stratified on hours_bucket) over np.log1p(hours_spent) using idntical fold indices for LightGBM, CatBoost, and XGBoost. Prepared model-family feature matrices outside the fold loop, sliced per fold with .iloc, recorded out-of-fold log-predictions and averaged feature importances across folds, and saved each fold's model artifacts to models/ (lgb_fold{k}.txt, cat_fold{k}.cbm, xgb_fold{k}.json).
