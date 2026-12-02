@@ -35,3 +35,16 @@ I was gonna write the mistakes made and lessons learnt–but I'm running out of 
 I think this will be the last minor function journal log thing. As I don't have much time and I need to code more, this might even be the last log, I don't know.
 
 In simple words, I added this function to format the engineered feature table per model family ('lgb', 'xgb', 'catboost') while p4eserving a fixed feature_order across train, CV and test inference. Cast categoricals to category for LightGBM/XGBoost and string/'MISSING' for CatBoost, returning both X and cat_cols.
+
+# Imports, constants, inverse-transform + clipping, RMSLE metric helper, and ensemble weight optimizer (train.py)
+
+I've decided to write short instead of not write at all.
+
+I set up imports, constants (MAX_HOURS = 140.7, N_SPLITS = 5,
+SEED = 42, data/train.csv, models/), and postprocessing/evaluation helpers. Trained
+models predict np.log1p(hours_spent), so postprocess_predictions() converts back via np.expm1() and clips to [0.0, 140.7] before compute_rmsle() evaluates
+root_mean_squared_log_error. Added find_best_weights() using SLSQP with [0.0, 1.0]
+bounds and sum-to-one constraint to find non-negative ensemble weights on OOF log-
+predictions, falling back to equal weights if optimization does not converge.
+
+Hope that makes sense.
