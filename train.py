@@ -156,3 +156,65 @@ def main() -> None:
         oof_xgb[val_idx] = xgb_model.predict(X_xgb_all.iloc[val_idx])
         imp_xgb += xgb_model.feature_importances_ / N_SPLITS
         xgb_model.save_model(str(MODELS_DIR / f"xgb_fold{fold}.json"))  
+
+    score_lgb = compute_rmsle(y_hours, oof_lgb)
+    score_cat = compute_rmsle(y_hours, oof_cat)
+    score_xgb = compute_rmsle(y_hours, oof_xgb)
+
+    oof_matrix = np.column_stack([oof_lgb, oof_cat, oof_xgb])
+    best_weights = find_best_weights(oof_matrix, y_hours)
+    oof_blend_log = oof_matrix @ best_weights
+    score_blend = compute_rmsle(y_hours, oof_blend_log)
+
+    print("\n=== 5-Fold Out-of-Fold RMSLE ===")
+    print(f"LightGBM : {score_lgb:.5f}")
+    print(f"CatBoost : {score_cat:.5f}")
+    print(f"XGBoost  : {score_xgb:.5f}")
+    print(
+        f"Ensemble : {score_blend:.5f} "
+        f"(weights -> LGB: {best_weights[0]:.3f}, CAT: {best_weights[1]:.3f}, XGB: {best_weights[2]:.3f})"
+    )
+
+    norm_lgb = imp_lgb / (imp_lgb.sum() + 1e-12)
+    norm_cat = imp_cat / (imp_cat.sum() + 1e-12)
+    norm_xgb = imp_xgb / (imp_xgb.sum() + 1e-12)
+    avg_imp = (
+        best_weights[0] * norm_lgb + best_weights[1] * norm_cat + best_weights[2] * norm_xgb
+    )
+
+    imp_df = pd.DataFrame(
+        {
+            "feature": feature_cols,
+            "avg_importance": avg_imp,
+            "lgb_norm": norm_lgb,
+            "cat_norm": norm_cat,
+            "xgb_norm": norm_xgb,
+        }
+    ).sort_values("avg_importance", ascending=False)
+
+    print("\n=== Top 20 Most Important Features ===")
+    print(imp_df.head(20).to_string(index=False))
+
+    metadata: Dict[str, object] = {
+        "n_splits": N_SPLITS,
+        "max_hours": MAX_HOURS,
+        "weights": {
+            "lgb": float(best_weights[0]),
+            "cat": float(best_weights[1]),
+            "xgb": float(best_weights[2]),
+        },
+        "oof_rmsle": {
+            "lgb": score_lgb,
+            "cat": score_cat,
+            "xgb": score_xgb,
+            "ensemble": score_blend,
+        },
+        "feature_columns": feature_cols,
+        "catboost_cat_cols": cat_cols_catboost,
+    }
+    with open(MODELS_DIR / "metadata.json", "w", encoding="utf-8") as f:
+        json.dump(metadata, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

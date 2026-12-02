@@ -52,3 +52,7 @@ Hope that makes sense.
 # Stratified 5-Fold Training Loop & Model Saving (train.py)
 
 Implemented the 5-fold stratified training loop (seed=42, stratified on hours_bucket) over np.log1p(hours_spent) using idntical fold indices for LightGBM, CatBoost, and XGBoost. Prepared model-family feature matrices outside the fold loop, sliced per fold with .iloc, recorded out-of-fold log-predictions and averaged feature importances across folds, and saved each fold's model artifacts to models/ (lgb_fold{k}.txt, cat_fold{k}.cbm, xgb_fold{k}.json).
+
+# Evaluation, Ensembling, Feature Importance & Metadata
+
+Completed main() after the 5-fold training loop and added the __main__ guard. Evaluated out-of-fold RMSLE for LightGBM, CatBoost, and XGBoost on original hours_spent scale (via expm1 + [0.0, 140.7] clipping), optimized non-negative blend weights summing to 1.0 on OOF log-predictions, and printed individual and ensemble RMSLE scores. Normalized per-model feature importances to a [0, 1] shar before computing the weighted average and printing the top 20 features, then saved weights, OOF scores, feature_columns, and catboost_cat_cols to models/metadata json.
