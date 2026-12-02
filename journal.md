@@ -1,4 +1,4 @@
-Keeping logs of mistakes I made and my thought proccess while I was coding. I'll log each time I hit a milestone or write a commit.
+Keeping logs of mistakes I made and my thought proccess while I was coding. I'll log each time I hit a milestone or write a commit. Forgive the bad formatting, these have been typed in a rush.
 
 # Imports, Constants and Boolean Helper (features.py)
 As of now 'features.py' is just a standalone preprocessing module. It doesn't train models, save files, or read CSVs on its own.
@@ -19,3 +19,13 @@ I created a private helper that takes a column (pd.Series), converts true boolea
 - *What happens if you do that:* If test.csv ever has an unexpected string token in a boolean-like column, "raise" stops the whole script, whereas "coerce" turns unparseable entries into NaN so you can handle missingness safely.
 
 Learnt a lot while doing this—it also took too much time.
+
+# Create function engineer_features(df) (features.py)
+
+The big idea behind this function is turning raw repo, site and asset counts into signals that seperate sustained building from big dumps, churn or missing data:
+1. **Protect the input and strip unsafe columns first:** Copy df so you don't mutate caller data, drop project_id plus any target/bucket columns that exist, and convert BOOL_LIKE_COLS to 0.0/1.0/NaN before doing arithmetic.
+2. **Normalise raw totals into rates and densities:** Raw numbers like lines_added_total or num_commits favor big repos or long spans. Dividing by active_commit_days + 1.0, num_commits + 1.0, project_span_days + 1.0 or num_source_files + 1.0 shows pace and concentration while + 1.0 keeps zero denominators safe.
+3. **Sperate genuine effort from churn or dumps:** A huge lines_added_total with tiny lines_of_code hints at heavy churn/rewrites (code_survival_ratio), high pct_code_in_first_commit suggests a one-shot dump rather than non_first_commit_loc, and pct_generic_commit_msgs seperates meaningful_commits from "fix"/"wip" spam.
+4. **Summarize polish and missingness explicitly:** Combining media files, mb_per_media_file, and the 8-flag engineering_rigor_core captures project completeness, while explicit no_git_history, no_live_site, and no_readme flags let tree models split directly on missingness—followed by inf cleanup and "MISSING" string filling on categoricals.
+
+I was gonna write the mistakes made and lessons learnt–but I'm running out of time.
