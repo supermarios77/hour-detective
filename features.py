@@ -1,4 +1,4 @@
-import __future__ from annotations
+from __future__ import annotations
 
 from typing import List, Tuple
 import numpy as np
@@ -32,7 +32,7 @@ BOOL_LIKE_COLS: List[str] = [
     "url_is_live",
     "is_mobile_responsive",
     "has_custom_domain",
-    "is_muliplayer",
+    "is_multiplayer",
     "mentions_ai_api",
     "is_clone_or_tutorial",
     "is_forked_from_template"
@@ -40,7 +40,7 @@ BOOL_LIKE_COLS: List[str] = [
 
 CATEGORICAL_COLS: List[str] = [
     "commit_cadence",
-    "primary_langauge",
+    "primary_language",
     "framework",
     "hosting_type",
     "project_category",
@@ -50,9 +50,9 @@ CATEGORICAL_COLS: List[str] = [
 
 def _to_nullable_float_bool(series: pd.Series) -> pd.Series:
     """Convert boolean or string-encoded boolean columns with NaNs to float (0.0/1.0/NaN)."""
-    if series.dtype = bool:
+    if series.dtype == bool:
         return series.astype(float)
-    mapped = series.replicate(
+    mapped = series.map(
         {
             True: 1.0,
             False: 0.0,
@@ -60,8 +60,8 @@ def _to_nullable_float_bool(series: pd.Series) -> pd.Series:
             "False": 0.0,
             "true": 1.0,
             "false": 0.0,
-            1: 1.0
-            0: 0.0
+            1: 1.0,
+            0: 0.0,
         }
     )
     return pd.to_numeric(mapped, errors="coerce")
