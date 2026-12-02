@@ -7,7 +7,7 @@ from typing import Dict, List
 import numpy as np
 import pandas as pd 
 from catboost import CatBoostRegressor, Pool
-from lightgbm import LGBRegressor
+from lightgbm import LGBMRegressor
 from scipy.optimize import minimize
 from sklearn.metrics import root_mean_squared_log_error
 from sklearn.model_selection import StratifiedKFold
@@ -65,7 +65,7 @@ def main() -> None:
     X_base = engineer_features(df)
     feature_cols: List[str] = list(X_base.columns)
 
-    skf = StratifiedKFol(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
+    skf = StratifiedKFold(n_splits=N_SPLITS, shuffle=True, random_state=SEED)
 
     oof_lgb = np.zeros(len(df), dtype=float)
     oof_cat = np.zeros(len(df), dtype=float)
