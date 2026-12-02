@@ -118,3 +118,26 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
             out[col] = out[col].fillna("MISSING").astype(str)
 
     return out
+
+def prepare_for_model_family(
+    df_features: pd.DataFrame,
+    family: str,
+    feature_order: List[str] | None = None,
+) -> Tuple[pd.DataFrame, List[str]]:
+    """Format engineered features for 'lgb', 'xgb', or 'catboost'."""
+    X = df_features.copy()
+    if feature_order is not None:
+        X = X[feature_order]
+
+    cat_cols = [c for c in CATEGORICAL_COLS if c in X.columns]
+
+    if family in {"lgb", "xgb"}:
+        for col in cat_cols:
+            X[col] = X[col].astype("category")
+    elif family == "catboost":
+        for col in cat_cols:
+            X[col] = X[col].fillna("MISSING").astype(str)
+    else:
+        raise ValueError(f"Unsupported model family: {family}")
+
+    return X, cat_cols

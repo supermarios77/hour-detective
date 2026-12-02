@@ -29,3 +29,9 @@ The big idea behind this function is turning raw repo, site and asset counts int
 4. **Summarize polish and missingness explicitly:** Combining media files, mb_per_media_file, and the 8-flag engineering_rigor_core captures project completeness, while explicit no_git_history, no_live_site, and no_readme flags let tree models split directly on missingness—followed by inf cleanup and "MISSING" string filling on categoricals.
 
 I was gonna write the mistakes made and lessons learnt–but I'm running out of time.
+
+# Create function prepare_for_model_family() (features.py)
+
+I think this will be the last minor function journal log thing. As I don't have much time and I need to code more, this might even be the last log, I don't know.
+
+In simple words, I added this function to format the engineered feature table per model family ('lgb', 'xgb', 'catboost') while p4eserving a fixed feature_order across train, CV and test inference. Cast categoricals to category for LightGBM/XGBoost and string/'MISSING' for CatBoost, returning both X and cat_cols.
